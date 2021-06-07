@@ -1,0 +1,79 @@
+When writing `Job`s, or `Handler`s with a persistent connection, there is a good change you will need unsolicited events. Events cause Apodini to evaluate those types. For `Job`s a _event_ can be either a **schedule** or a change on an `ObservableObject`. `Handler`s are also evaluated in the latter case, and when a request arrives.
+
+This section is about `ObservableObject`s and how you can use them to trigger an evaluation of your application logic.
+
+### TL;DR
+
+It works just as in SwiftUI, except we use a custom implementation of `ObservableObject` and `@Published` instead of Combine's and we provide a bit more customisability.
+
+### Emitting _Events_
+
+Any `class` can be an `ObservableObject` without having to implement anything. It only means that it makes sense to observe this object. You'll learn how to observe an `ObservableObject` below. However, first we have to emit _events_ from the `ObservableObject`. This can be done by changing the value of a `@Published` property on the `ObservableObject`.
+
+```swift
+class Contact: ObservableObject {
+    // not wrapped with `@Published`
+    var name: String
+    // wrapped with `@Published`
+    @Published var age: Int
+
+    init(name: String, age: Int) {
+        self.name = name
+        self.age = age
+    }
+
+    func haveBirthday() -> Int {
+        age += 1
+        return age
+    }
+
+    func changeName(to name: String) {
+        self.name = name
+    }
+}
+```
+In this example, a call to `haveBirthday()` would emit an _event_, whereas `changeName(to:)` won't.
+
+You can have as many `@Published` properties on an `ObservableObject` as you want, however, they have to be **directly** on the `ObservableObject`, i.e. they cannot be wrapped in another type.
+
+`@Published` does not check for equality, that is setting the following would still emit an _event_:
+
+```swift
+let john = Contact(name: "John Appleseed", age: 24)
+john.age = john.age
+```
+
+### Handling _Events_
+
+There are multiple ways to make Apodini observe an `ObservableObject`. They all work the same, the only difference is how they are initialised.
+
+#### `@ObservedObject`
+
+To use an `@ObservedObject` you have to provide an initial value.
+
+```swift
+struct Stopwatch: Handler {
+    @ObservedObject var tick: Timer = Timer(100)
+
+    @State var start: Date = Date()
+
+    @Environment(\.connection) var connection
+
+    func handle() -> Response<TimeInterval> {
+        guard connection.state == .open else {
+            return .end
+        }
+
+        if !$tick.changed {
+            start = Date()
+        }
+        return .send(Date().timeIntervalSince(start))
+    }
+}
+```
+
+
+
+
+
+
