@@ -1,4 +1,4 @@
-When writing `Job`s, or `Handler`s with a persistent connection, there is a good change you will need unsolicited events. Events cause Apodini to evaluate those types. For `Job`s a _event_ can be either a **schedule** or a change on an `ObservableObject`. `Handler`s are also evaluated in the latter case, and when a request arrives.
+When writing `Job`s, or `Handler`s with a persistent connection, there is a good change you will need unsolicited events. Events cause Apodini to evaluate those types. For `Job`s an _event_ can be either a **schedule** or a change on an `ObservableObject`. `Handler`s are also evaluated in the latter case, and when a request arrives.
 
 This section is about `ObservableObject`s and how you can use them to trigger an evaluation of your application logic.
 
