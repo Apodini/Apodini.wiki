@@ -84,6 +84,8 @@ struct Stopwatch: Handler {
 
 #### `@EnvironmentObject`
 
+`@EnvironmentObject` does not require an initial value in its initialiser. Instead, you are responsible to inject an object of right type into the local environment via a `Delegate`.
 
+[//]: # (TODO: link to `Delegate`)
 
 
