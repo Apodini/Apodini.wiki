@@ -4,7 +4,7 @@ This section is about `ObservableObject`s and how you can use them to trigger an
 
 ### TL;DR
 
-It works just as in SwiftUI, except we use a custom implementation of `ObservableObject` and `@Published` instead of Combine's and we provide a bit more customisability.
+It works just as in SwiftUI, except we use a custom implementation of `ObservableObject` and `@Published` instead of Combine's.
 
 ### Emitting _Events_
 
@@ -84,8 +84,29 @@ struct Stopwatch: Handler {
 
 #### `@EnvironmentObject`
 
-`@EnvironmentObject` does not require an initial value in its initialiser. Instead, you are responsible to inject an object of right type into the local environment via a `Delegate`.
+`@EnvironmentObject` does not require an initial value in its initialiser. Instead, you are responsible to inject an object of the right type into the local environment via a `Delegate`.
+
+```swift
+@EnvironmentObject var myObjectFromLocalEnvironment: SomeType
+```
+
+
+_**WARNING: If you forget to inject a value at some point, your program will crash when accessing the `@EnvironmentObject`'s `wrappedValue`!**_
 
 [//]: # (TODO: link to `Delegate`)
+
+#### `@Environment`
+
+`@Environment` is very similar to `@EnvironmentObject` with two differences:
+* Injected values are not identified by their type, but based on the `KeyPath` you pass to the initialiser.
+* `@Environment` also refers to the global environment if there is no fitting value available in the local environment.
+
+```swift
+@Environment(\Some.keyPath) var myObjectFromLocalOrGlobalEnvironment
+```
+
+_**WARNING: Again, if you forget to inject a value at some point, your program will crash when accessing the `@Environment`'s `wrappedValue`!**_
+
+[//]: # (TODO: link to `Delegate` and `EnvironmentValue`)
 
 
