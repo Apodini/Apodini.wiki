@@ -107,6 +107,17 @@ _**WARNING: If you forget to inject a value at some point, your program will cra
 
 _**WARNING: Again, if you forget to inject a value at some point, your program will crash when accessing the `@Environment`'s `wrappedValue`!**_
 
+
 [//]: # (TODO: link to `Delegate` and `EnvironmentValue`)
 
+### _Event_ Cancellation and `.changed` Property
 
+When you change the value of a `@Published` property, its value changes immediately and this can also be perceived when accessing the value via `ObservedObject`, `EnvironmentObject` or `Environment` on a `Handler`. However, the evaluation that is triggered by the change is done asynchronically. That is, the following sequence of events is possible:
+
+1. `@Published` property is changed
+2. `Handler` is evaluated because of a _request event_
+3. `Handler` is evaluated because of the change to the `@Published` property (_unsolicited event_)
+
+In step 2, you can already see that the actual value has changed, however the `.changed` property of the `ObservedObject`/`EnvironmentObject`/`Environment` you are accessing the `ObservableObject` through is still `false`. The `.changed` property is only set `true` for step 3 (in a synchronous manner).
+
+Moreover, in step 2, the evaluation could cause the `ObservableObject` to be replaced by a different `ObservableObject`. In that case, the _unsolicited event_ would be cancelled and step 3 would be omitted.
