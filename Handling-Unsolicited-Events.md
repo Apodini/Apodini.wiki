@@ -51,7 +51,11 @@ There are multiple ways to make Apodini observe an `ObservableObject`. They all 
 
 To use an `@ObservedObject` you have to provide an initial value.
 
+Here is a small example on how you could use `@ObservedObject` on a `Handler` with persistent connection:
+
 ```swift
+/// After the client connects to this endpoint, the `Stopwatch` sends a message
+/// containing the `TimeInterval` since the last incoming request every 100ms.
 struct Stopwatch: Handler {
     @ObservedObject var tick: Timer = Timer(100)
 
@@ -60,19 +64,25 @@ struct Stopwatch: Handler {
     @Environment(\.connection) var connection
 
     func handle() -> Response<TimeInterval> {
+        // the client has signalled they want to close the connection
         guard connection.state == .open else {
             return .end
         }
 
+        // we check `$tick.changed` to find out if the current evaluation
+        // was caused by a request or the `Timer`
         if !$tick.changed {
+            // if the evaluation was not caused by the `Timer` we reset the
+            // `Stopwatch`
             start = Date()
+            tick = Timer(100)
         }
         return .send(Date().timeIntervalSince(start))
     }
 }
 ```
 
-
+#### `@EnvironmentObject`
 
 
 
