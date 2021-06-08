@@ -84,7 +84,7 @@ struct Stopwatch: Handler {
 
 #### `@EnvironmentObject`
 
-`@EnvironmentObject` does not require an initial value in its initialiser. Instead, you are responsible to inject an object of the right type into the local environment via a `Delegate`.
+`@EnvironmentObject` does not require an initial value in its initialiser. Instead, you are responsible to inject an object of the right type into the local environment via a `Delegate`. See more on how this works in [Delegating Handlers](./Delegating-Handlers)
 
 ```swift
 @EnvironmentObject var myObjectFromLocalEnvironment: SomeType
@@ -92,8 +92,6 @@ struct Stopwatch: Handler {
 
 
 _**WARNING: If you forget to inject a value at some point, your program will crash when accessing the `@EnvironmentObject`'s `wrappedValue`!**_
-
-[//]: # (TODO: link to `Delegate`)
 
 #### `@Environment`
 
@@ -108,7 +106,7 @@ _**WARNING: If you forget to inject a value at some point, your program will cra
 _**WARNING: Again, if you forget to inject a value at some point, your program will crash when accessing the `@Environment`'s `wrappedValue`!**_
 
 
-[//]: # (TODO: link to `Delegate` and `EnvironmentValue`)
+[//]: # (TODO: link to `EnvironmentValue`)
 
 ### _Event_ Cancellation and `.changed` Property
 
