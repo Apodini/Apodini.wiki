@@ -1,6 +1,8 @@
 The `configuration` variable of the `WebService` allows developers to specify various settings of the Apodini web service. The probably most important one is the configuration of the Exporters, so what interfaces of the declaratively defined web service are exposed. Of course, the DSL of Apodini should also allow the developer to configure the exporters themselves, so for example what Encoding/Decoding strategy should be used by the exporter. 
 This results in certain requirements that the ExporterConfiguration must fulfill. First, the exposed interfaces should be configurable via exporters as well as the exporters themselves. Furthermore, associated exporters, as for example the `REST` exporter and the `OpenAPI` exporter should be able to share their configuration without the need for the developer to pass the configuration twice.
 
+## Exporter-specific configuration
+
 Apodini's DSL implements these requirements in the following way. This example shows the definition of the `REST` interface exporter that exposes the `WebService` via a RESTful API.
 
 ```swift
@@ -73,3 +75,87 @@ This now encodes and decodes all messages coming from or to RESTful routes in th
 
 Furthermore, the `REST` exporter provides a parameter to enable case-insensitive routing with the parameter `caseInsensitiveRouting`. By default, this parameter is set to `false`, conforming to the actual URL standards.
 
+## Shared configurations of associated exporters
+
+A further requirement is the shared configuration of associated exporters. This might seems unintuitive at first, what exporters are actually dependent on each other, shouldn't they be independently exporting some kind of interface? As an answer, I state the `REST` and `OpenAPI` exporters. The `REST` exporter is completely independent and doesn`t need the `OpenAPI` exporter at all. However, in the other way around this doesn't hold up. The `OpenAPI` exporter generates a description of a webservice and this webservice is required to be RESTful. Therefore, the `OpenAPI` exporter has a dependence on the `REST` exporter and can only "exist" when the parent `REST` exporter is present.
+Here an example of these associated, or nested, exporters:
+
+```swift
+import Apodini
+import ApodiniREST
+import ApodiniOpenAPI
+
+public struct Example: WebService {
+    public var configuration: Configuration { 
+        REST {
+            OpenAPI()
+        }
+    }
+}
+```
+
+This "nested" expression in the DSL of Apodini makes the specification of exporters very intuitive and doesn't allow for any errors, for example an `OpenAPI` exporter but no associated `REST` exporter. The "nesting" of associated exporters is implemented via Swift's `ResultBuilder`s, so it also allows for multiple associated exporters (will maybe get relevant in the future).
+
+Furthermore, this syntax allows for the configuration of both exporters. The configuration of the "parent" exporter, so the `REST` exporter, is passed onto the "nested" `OpenAPI` exporter, so it for example can use the coding configuration of the `REST` exporter.
+
+```swift
+import Foundation
+import Apodini
+import ApodiniREST
+import ApodiniOpenAPI
+
+public struct Example: WebService {
+    public var configuration: Configuration { 
+        REST(encoder: JSONEncoder(), decoder: JSONDecoder()) {
+            OpenAPI(outputFormat: .yaml,
+                    outputEndpoint: "/oas",
+                    swaggerUiEndpoint: "/oas-ui")
+        }
+    }
+}
+```
+
+Another feature of this DSL is the prevention of wrongly passed associated exporters. For example, an associated `OpenAPI` exporter is only allowed if the coding format is JSON. So this is allowed (since the default coders are JSON)
+
+```swift
+REST {
+    OpenAPI()
+}
+```
+
+but this isn't
+
+```swift
+REST(encoder: XMLEncoder()) {
+    OpenAPI()
+}
+```
+
+This concept also extends to other associated exporters, so for example a `REST` exporter isn't allowed to have an associated `Protobuffer` exporter or a `WebSocket` exporter isn't allowed to have any associated exporters (at the moment). With that, Apodini's DSL prevents small accidental mistakes by the developer that are even enforced at compile-time (since Swift is a statically typed language).
+
+Some other types of exporters (and associated exporters) can be seen in the following examples, the concept stays the same:
+
+```swift
+import Apodini
+import ApodiniGRPC
+import ApodiniProtobuffer
+
+public struct Example: WebService {
+    public var configuration: Configuration { 
+        GRPC(integerWidth: .thirtyTwo) {
+            Protobuffer()
+        }
+    }
+}
+```
+
+```swift
+import Apodini
+import ApodiniWebSocket
+
+public struct Example: WebService {
+    public var configuration: Configuration { 
+        WebSocket(path: "apodini/ws")
+    }
+}
+```
