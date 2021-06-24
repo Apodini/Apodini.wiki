@@ -14,7 +14,7 @@ public struct Example: WebService {
 }
 ```
 
-Furthermore, as stated by our requirements, exporters should be configurable. An example would be the custom specification of the Encoding strategy of the `REST` exporter. 
+Furthermore, as stated by our requirements, exporters should be configurable. An example would be the custom specification of the Encoding strategy of the `REST` exporter. By default, the `REST` exporter uses a `JSONEncoder` with the `.prettyPrinted` and `.withoutEscapingSlashes` options and a `JSONDecoder` with only the standard options.
 
 ```swift
 import Foundation
@@ -68,4 +68,8 @@ extension XMLDecoder: AnyDecoder {
     }
 }
 ```
+
+This now encodes and decodes all messages coming from or to RESTful routes in the XML format. Of course, these coding configurations can be extended to an arbitrary coding format, the developer just needs to let the coder conform to the `AnyEncoder` or `AnyDecoder` protocol and therefore implement the respective coding functions.
+
+Furthermore, the `REST` exporter provides a parameter to enable case-insensitive routing with the parameter `caseInsensitiveRouting`. By default, this parameter is set to `false`, conforming to the actual URL standards.
 
