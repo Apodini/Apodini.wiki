@@ -149,6 +149,8 @@ public struct Example: WebService {
 }
 ```
 
+Here the `Protobuffer` exporter also can't exist without the `GRPC` exporter, similar to `REST` and `OpenAPI` exporters.
+
 ```swift
 import Apodini
 import ApodiniWebSocket
