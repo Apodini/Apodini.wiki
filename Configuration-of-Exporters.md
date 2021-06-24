@@ -77,7 +77,7 @@ Furthermore, the `REST` exporter provides a parameter to enable case-insensitive
 
 ## Shared configurations of associated exporters
 
-A further requirement is the shared configuration of associated exporters. This might seems unintuitive at first, what exporters are actually dependent on each other, shouldn't they be independently exporting some kind of interface? As an answer, I state the `REST` and `OpenAPI` exporters. The `REST` exporter is completely independent and doesn`t need the `OpenAPI` exporter at all. However, in the other way around this doesn't hold up. The `OpenAPI` exporter generates a description of a webservice and this webservice is required to be RESTful. Therefore, the `OpenAPI` exporter has a dependence on the `REST` exporter and can only "exist" when the parent `REST` exporter is present.
+A further requirement is the shared configuration of associated exporters. This might seems unintuitive at first, what exporters are actually dependent on each other, shouldn't they be independently exporting some kind of interface? As an answer, I state the `REST` and `OpenAPI` exporters. The `REST` exporter is completely independent and doesn't need the `OpenAPI` exporter at all. However, in the other way around this doesn't hold up. The `OpenAPI` exporter generates a description of a webservice and this webservice is required to be RESTful. Therefore, the `OpenAPI` exporter has a dependence on the `REST` exporter and can only "exist" when the parent `REST` exporter is present.
 Here an example of these associated, or nested, exporters:
 
 ```swift
