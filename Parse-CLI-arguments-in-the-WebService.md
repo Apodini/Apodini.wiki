@@ -192,6 +192,7 @@ This can also be driven further, so that for example the coding strategy of the 
 import Foundation
 import Apodini
 import ApodiniREST
+import OpenAPI
 import SotoXML
 import ArgumentParser
 
