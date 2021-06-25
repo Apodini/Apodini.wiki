@@ -133,3 +133,93 @@ This provides only a short excerpt about the capabilities of the Swift Argument 
 
 ## Use CLI arguments to alter runtime behavior of the WebService
 
+We know how to specify CLI arguments in the WebService, now it's time to use them to alter the behavior of the `WebService` via the user input.
+
+A very common example is the configuration of the HTTP bindings, so the hostname, port etc. where the `WebService` should listen to. In the following example, the developer specifies two CLI arguments; a hostname, which is a string, and a port, which is an integer. These parameters are then used to create an instance of the `HTTPConfiguration` with the specified bindings. Remember that the entire parsing of the CLI arguments is done by the argument parser, so no need for the developer to check for validity, type etc. The result is a very straightforward code that is easy to write and understand. 
+Lastly, don't forget to start the parsing of the CLI arguments via an invocation of the static `main()` function on the `WebService`. This automatically triggers the swift argument parser to read the CLI parameters and then executes the `run()` function of the `WebService` which starts the actual webserver.
+
+```swift
+import Apodini
+import ArgumentParser
+
+struct ExampleWebService: WebService {
+    @Option
+    var hostname: String
+
+    @Option
+    var port: Int
+
+    var configuration: Configuration {
+        HTTPConfiguration(hostname: hostname, port: port)
+    }
+}
+
+ExampleWebService.main()
+```
+
+CLI arguments can also be used for the configuration of exporters (see more details regarding this topic here (https://github.com/Apodini/Apodini/wiki/Configuration-of-Exporters). 
+A perfect example is the conditional creation, depending on the user's input, of an OpenAPI specification for the `WebService` done via the associated `OpenAPI` exporter of the `REST` exporter.
+
+```swift
+import Apodini
+import ApodiniREST
+import ApodiniOpenAPI
+import ArgumentParser
+
+struct ExampleWebService: WebService {
+    @Flag(help: "Generate an OpenAPI documentation of the WebService.")
+    var generateOpenAPIDocs = false
+  
+    var configuration: Configuration {
+        if(generateOpenAPIDocs) {
+            REST { 
+                OpenAPI()
+            }
+        } else {
+            REST()
+        }
+    }
+}
+
+ExampleWebService.main()
+```
+
+So, if the user passes the respective flag like `./WebService --generateOpenAPIDocs`, an additional OpenAPI documentation is generated for the exported REST webservice. If no flag is specified, the default `false` value prohibits the generation of the documentation. 
+
+This can also be driven further, so that for example the coding strategy of the exporters is configurable as well. In the following example, the developer can specify if the `REST` exporter should use a `JSON` or `XML` coding strategy (for further details take a look at (https://github.com/Apodini/Apodini/wiki/Configuration-of-Exporters). If, and only if the coding strategy is `JSON`, the exporter configuration DSL allows the `REST` exporter to have an associated `OpenAPI` exporter that generates documentation (please also refer to its own wiki entry). In that case, the endpoint where the documentation is available can also be configured via a CLI parameter.
+
+```swift
+import Foundation
+import Apodini
+import ApodiniREST
+import SotoXML
+import ArgumentParser
+
+struct ExampleWebService: WebService {
+    @Argument var useRESTfulXML: Bool
+    @Argument var openAPIOutputEndpoint: String
+
+    var configuration: Configuration {
+        if useRESTfulXML {
+            RESTfulInterfaceExporter(
+                encoder:  XMLEncoder(),
+                decoder: XMLDecoder()
+            )
+        } else {
+              RESTfulInterfaceExporter(
+                  encoder: JSONEncoder(),
+                  decoder: JSONDecoder()
+              ) {
+                  OpenAPIExporter(
+                      outputEndpoint: openAPIOutputEndpoint,
+                      swaggerUiEndpoint: "/ui/swagger",
+                      title: "The Game - Endangered Nature Edition, built with Apodini"
+                  )
+              }
+        }
+    }
+    // some code for XML coders omitted for simplicity
+}
+
+ExampleWebService.main()
+```
