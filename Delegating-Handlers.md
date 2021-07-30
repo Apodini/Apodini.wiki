@@ -17,8 +17,8 @@ struct SyncGuardingHandler<D, G>: Handler where D: Handler, G: SyncGuard {
     }
     
     func handle() throws -> D.Response {
-        try `guard`().check()
-        return try guarded().handle()
+        try `guard`.instance().check()
+        return try guarded.instance().handle()
     }
 }
 ```
@@ -26,20 +26,20 @@ struct SyncGuardingHandler<D, G>: Handler where D: Handler, G: SyncGuard {
 The delegating `Handler` first evaluates the `guard` and - if that didn't throw - evaluates the `guarded` `Handler` to return its `Response`.
 
 
-A `Delegate` can is called as a throwing function.
+The most important part about `Delegate` is its `.instance()` function. 
 
 ```swift
 /// Prepare the wrapped delegate `D` for usage.
-public func callAsFunction() throws -> D 
+public func instance() throws -> D 
 ```
 
 When you call this function, the `Delegate` performs all the magic to its wrapped element that Apodini uses to make all the `Property`s on `Handler` functional. It decodes the input for `@Parameter`s, injects local values into `@Environment` and `@EnvironmentObject` and makes sure all observing `Property`s actually observe their `ObservableObject`s. After you have called the `Delegate`, you can access all properties on the returned element and use its functionality.
 
-This also means that the _lifetime_ of all `Property`s on the _delegate_ starts the first time you call the `Delegate` as a function. From there on, _unsolicited events_ events are observed. See [Handling Unsolicited Events](./Handling-Unsolicited-Events) for more information.
+This also means that the _lifetime_ of all `Property`s on the _delegate_ starts the first time you call the `Delegate`'s `.instance()` function. From there on, _unsolicited events_ events are observed. See [Handling Unsolicited Events](./Handling-Unsolicited-Events) for more information.
 
 _NOTE: Mutating changes on the returned element are not persisted to the next evaluation of the delegating `Handler`._
 
-Of course applying all this complex logic may result in errors. That is why calling the `Delegate` may throw. While in most cases you'll just pass those errors down, you could check for decoding errors here and try a different `Delegate` if the fist one fails.
+Of course applying all this complex logic may result in errors. That is why calling the `Delegate`'s `.instance()` function may throw. While in most cases you'll just pass those errors down, you could check for decoding errors here and try a different `Delegate` if the fist one fails.
 
 ### Manipulating `Delegate`
 
@@ -62,7 +62,8 @@ struct SomeDelegatingHandler: Handler {
                         // injects the given value (identified by the given `KeyPath`) into the local environment
                         .environment(\My.name, someParameter)
                         // injects the given value (identified by its type) into the local environment
-                        .environmentObject(someParameter)()
+                        .environmentObject(someParameter)
+                        .instance()
     }
 }
 ```
